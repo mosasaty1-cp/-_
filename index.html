@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سجل الحلقة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f5f5a">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#14302e;--mut:#5b7370;--line:#cfdedb;--main:#0f5f5a;--on:#fff;--gold:#b8860b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1b1a;--card:#152826;--ink:#e5efed;--mut:#9bb3b0;--line:#2c4744;--main:#4fb3aa;--on:#06201e;--gold:#e0b64a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,sans-serif}
+header,main{max-width:900px;margin:auto;padding:12px}
+h1{font-family:"Traditional Arabic","Amiri",serif;font-size:2.2rem;margin:0;border-bottom:3px double var(--gold)}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+button.on{background:var(--main);color:var(--on)}
+:focus-visible{outline:3px solid var(--gold)}
+.st{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--main);border-radius:8px;padding:10px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 90px;gap:6px}
+.full{width:100%}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+#warn{color:var(--gold);font-weight:bold}
+#pr{display:none}
+@media print{header,main{display:none}body{background:#fff;color:#000}#pr{display:block}#pr table{background:#fff;font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>سجل الحلقة</h1>
+<div id="warn"></div>
+<nav>
+<button data-v="day">تسجيل اليوم</button>
+<button data-v="students">الطلاب</button>
+<button data-v="report">التقارير</button>
+<button data-v="backup">النسخ الاحتياطي</button>
+</nav>
+</header>
+<main id="app"></main>
+<div id="pr"></div>
+<script>
+const KEY='halaqa-v1',$=s=>document.querySelector(s);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let D={s:[],r:{}},view='day',date=today(),hal='',from=today().slice(0,8)+'01',to=today(),canSave=true,sid='';
+try{const x=localStorage.getItem(KEY);if(x)D=JSON.parse(x)}catch(e){canSave=false;warn()}
+function warn(){$('#warn').textContent='تنبيه: الحفظ لا يعمل في هذا المتصفح. افتح البرنامج في Chrome أو Safari بدون وضع التصفح الخفي.'}
+function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){warn()}}
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list=()=>D.s.filter(s=>!hal||s.h===hal);
+const halSel=()=>`<select id="hal"><option value="">كل الحلقات</option>${[...new Set(D.s.map(s=>s.h))].map(h=>`<option ${h===hal?'selected':''}>${esc(h)}</option>`).join('')}</select>`;
+const ATT={p:'حاضر',a:'غائب',l:'متأخر',e:'بعذر'};
+const grade=(k,v,label)=>`<select data-k="${k}" aria-label="${label}"><option value="">الدرجة</option>${[10,9,8,7,6,5,4,3,2,1,0].map(n=>`<option ${String(n)===v?'selected':''}>${n}</option>`).join('')}</select>`;
+
+function day(){
+  const R=D.r[date]||{};
+  return `<div class="row"><input type="date" id="date" value="${date}">${halSel()}</div>
+  <select id="stu" class="full"><option value="">اختر الطالب</option>${list().map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${R[s.id]?'✓ ':''}${esc(s.n)}</option>`).join('')}</select>
+  <div class="row"><button id="next">الطالب التالي</button><button id="all">الكل حاضر</button><button id="daily" class="on">تقرير اليوم PDF</button></div>`+
+  (list().filter(s=>s.id===sid).map(s=>{const r=R[s.id]||{};return `<section class="st" data-id="${s.id}">
+  <b>${esc(s.n)}</b> <small>${esc(s.h)}</small>
+  <div class="row">${Object.entries(ATT).map(([k,t])=>`<button data-att="${k}" class="${r.a===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="g">
+  <input data-k="n" placeholder="الجديد (السورة والآيات)" value="${esc(r.n)}">${grade('ng',r.ng,'درجة الجديد')}
+  <input data-k="m" placeholder="المراجعة" value="${esc(r.m)}">${grade('mg',r.mg,'درجة المراجعة')}
+  <input data-k="note" placeholder="ملاحظات / السلوك" value="${esc(r.note)}">${grade('b',r.b,'درجة السلوك')}
+  </div></section>`}).join('')||(D.s.length?'':'<p>لا يوجد طلاب بعد. أضفهم من صفحة «الطلاب» أو استورد ملف الإدارة من «النسخ الاحتياطي».</p>'));
+}
+function students(){
+  return `<p>اكتب اسم الحلقة، ثم الأسماء (كل اسم في سطر).</p>
+  <input id="newh" class="full" placeholder="اسم الحلقة أو المحفظ">
+  <textarea id="names" class="full" rows="4" placeholder="أسماء الطلاب"></textarea>
+  <button id="add" class="on">إضافة الطلاب</button>
+  <div class="row">${halSel()}<span>العدد: ${list().length}</span></div>`+
+  list().map(s=>`<div class="row" data-id="${s.id}"><input data-s="n" aria-label="الاسم" value="${esc(s.n)}"><input data-s="h" aria-label="الحلقة" value="${esc(s.h)}"><button data-del>حذف</button></div>`).join('');
+}
+function stats(){
+  return list().map(s=>{
+    const c={p:0,a:0,l:0,e:0},g={ng:[],mg:[],b:[]};
+    for(const d in D.r){const r=D.r[d][s.id];if(!r||d<from||d>to)continue;
+      if(r.a)c[r.a]++;
+      for(const k in g)if(r[k]!==undefined&&r[k]!=='')g[k].push(+r[k])}
+    const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'-';
+    const tot=c.p+c.a+c.l+c.e;
+    return [s.n,s.h,c.p,c.a,c.l,c.e,tot?Math.round((c.p+c.l)/tot*100)+'%':'-',avg(g.ng),avg(g.mg),avg(g.b)];
+  });
+}
+const HEAD=['الطالب','الحلقة','حضور','غياب','تأخير','بعذر','نسبة الحضور','الجديد','المراجعة','السلوك'];
+function report(){
+  return `<div class="row">من <input type="date" id="from" value="${from}"> إلى <input type="date" id="to" value="${to}">${halSel()}<button id="print">طباعة</button><button id="csv">تنزيل Excel (CSV)</button></div>
+  <div class="tbl"><table><tr>${HEAD.map(h=>`<th>${h}</th>`).join('')}</tr>${stats().map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+function backup(){
+  return `<p>احفظ نسخة كل أسبوع. ولجمع بيانات المحفظين في جهاز الإدارة، استورد ملف كل محفظ وسيتم دمجه.</p>
+  <div class="row"><button id="exp" class="on">تنزيل نسخة احتياطية</button><label>استيراد ودمج: <input type="file" id="imp" accept=".json"></label></div>`;
+}
+function render(){
+  $('#app').innerHTML={day,students,report,backup}[view]();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+}
+function download(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();
+}
+function printDoc(title,head,rows){
+  $('#pr').innerHTML=`<h2>${esc(title)}</h2><table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const old=document.title;document.title=title;print();setTimeout(()=>document.title=old,1000);
+}
+function daily(){
+  const R=D.r[date]||{},j=(t,g)=>[t,g?g+'/10':''].filter(Boolean).join(' - ')||'-';
+  printDoc('التقرير اليومي '+date+(hal?' - '+hal:''),['الطالب','الحلقة','الحضور','الجديد','المراجعة','السلوك','ملاحظات'],
+    list().map(s=>{const r=R[s.id]||{};return [s.n,s.h,ATT[r.a]||'-',j(r.n,r.ng),j(r.m,r.mg),r.b?r.b+'/10':'-',r.note||'-']}));
+}
+const rec=id=>((D.r[date]??={})[id]??={});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const id=t.closest('[data-id]')?.dataset.id;
+  if(t.dataset.v)view=t.dataset.v;
+  else if(t.dataset.att)rec(id).a=t.dataset.att;
+  else if(t.id==='all')list().forEach(s=>rec(s.id).a??='p');
+  else if(t.id==='add'){
+    const h=$('#newh').value.trim()||'الحلقة الأولى';
+    $('#names').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(n=>D.s.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n,h}));
+  }
+  else if('del' in t.dataset){if(!confirm('حذف الطالب؟'))return;D.s=D.s.filter(s=>s.id!==id)}
+  else if(t.id==='print')return printDoc('تقرير من '+from+' إلى '+to,HEAD,stats());
+  else if(t.id==='daily')return daily();
+  else if(t.id==='next'){const l=list();sid=l[(l.findIndex(s=>s.id===sid)+1)%l.length]?.id||''}
+  else if(t.id==='csv')return download('report.csv','\ufeff'+[HEAD,...stats()].map(r=>r.map(v=>'"'+String(v).replace(/^[=+\-@](?=.)/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n'));
+  else if(t.id==='exp')return download('backup-'+today()+'.json',JSON.stringify(D));
+  save();render();
+});
+document.addEventListener('input',e=>{
+  const t=e.target,id=t.closest('[data-id]')?.dataset.id;
+  if(t.dataset.k){rec(id)[t.dataset.k]=t.value;save()}
+  else if(t.dataset.s){D.s.find(s=>s.id===id)[t.dataset.s]=t.value;save()}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='date')date=t.value||today();
+  else if(t.id==='hal'){hal=t.value;sid=''}
+  else if(t.id==='stu')sid=t.value;
+  else if(t.id==='from')from=t.value;
+  else if(t.id==='to')to=t.value;
+  else if(t.id==='imp'){
+    try{
+      const x=JSON.parse(await t.files[0].text());
+      if(!Array.isArray(x.s)||!x.r)throw 0;
+      const m=new Map([...D.s,...x.s].map(s=>[s.id,s]));D.s=[...m.values()];
+      for(const d in x.r)D.r[d]={...D.r[d],...x.r[d]};
+      save();alert('تم الدمج');
+    }catch(err){alert('الملف غير صالح. اختر ملف نسخة احتياطية من هذا البرنامج.')}
+  } else return;
+  render();
+});
+
+// الحلقات الجاهزة: لكل حلقة كود ثابت واسمها وأسماء طلابها
+const PRESET=[['z4','الشيخ زياد سعيد - المستوى الرابع','عبدالله محمد,يوسف شعبان,محمد جمال,حمزة حسن,عمر محمد,سليم سيد,محمد صلاح,عمر خليل,سيف وائل,حسن احمد,ياسين اكرامي,احمد سيد,ياسين عزوز,محمد وليد,احمد سلامه,مازن احمد,محمد هيثم,ابراهيم كرم,علي أحمد جمال,عمر أحمد جمال,باسل محمود,ابراهيم احمد,محمد زكريا,عمر امين']];
+D.seeded??=[];
+for(const [code,h,names] of PRESET)names.split(',').forEach((n,i)=>{const id=code+'-'+(i+1);if(!D.seeded.includes(id)){D.seeded.push(id);D.s.push({id,n,h})}});
+save();
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
