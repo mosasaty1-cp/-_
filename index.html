@@ -8,26 +8,48 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f5f5a">
 <style>
-:root{--bg:#f3f7f6;--card:#fff;--ink:#14302e;--mut:#5b7370;--line:#cfdedb;--main:#0f5f5a;--on:#fff;--gold:#b8860b}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1b1a;--card:#152826;--ink:#e5efed;--mut:#9bb3b0;--line:#2c4744;--main:#4fb3aa;--on:#06201e;--gold:#e0b64a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,sans-serif}
-header,main{max-width:900px;margin:auto;padding:12px}
-h1{font-family:"Traditional Arabic","Amiri",serif;font-size:2.2rem;margin:0;border-bottom:3px double var(--gold)}
-nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
-button{cursor:pointer}
-button.on{background:var(--main);color:var(--on)}
+:root{--bg:#f4f6f3;--card:#fff;--ink:#12211f;--mut:#6b7c79;--line:#e3e9e6;--main:#0b6b5d;--on:#fff;--soft:#e4f1ed;--gold:#c59a3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1413;--card:#15201e;--ink:#eaf2f0;--mut:#93a7a3;--line:#263633;--main:#3fbfa6;--on:#05201a;--soft:#17332e;--gold:#e1bb63}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,#0b6b5d,#06352f);color:#fff;padding:22px 16px 44px;border-radius:0 0 28px 28px;text-align:center}
+h1{margin:0;font:700 2rem/1.4 "Amiri","Noto Naskh Arabic","Geeza Pro",serif}
+h1::after{content:"";display:block;width:56px;height:3px;border-radius:3px;background:#e1bb63;margin:6px auto 0}
+main{max-width:600px;margin:-28px auto 0;padding:0 14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:50px;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button.on{background:var(--main);border-color:var(--main);color:var(--on)}
 :focus-visible{outline:3px solid var(--gold)}
-.st{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--main);border-radius:8px;padding:10px;margin-bottom:10px}
-.g{display:grid;grid-template-columns:1fr 90px;gap:6px}
-.full{width:100%}
-.tbl{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-th,td{border:1px solid var(--line);padding:6px;text-align:center}
-#warn{color:var(--gold);font-weight:bold}
+nav{position:fixed;bottom:0;inset-inline:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;font-size:.78rem;padding:6px 2px;color:var(--mut)}
+nav button.on{background:var(--soft);color:var(--main)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row>input,.row>select{flex:1;min-width:0}
+.row>button{flex:1}
+.full{width:100%;margin-bottom:8px}
+.box,.st{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 6px 20px #0000000f}
+.box .row{margin:0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}
+.sum div{background:var(--card);border-radius:16px;padding:8px;color:var(--mut);font-size:.85rem}
+.sum b{display:block;font-size:1.5rem;color:var(--main)}
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-bottom:8px;padding:10px 12px;border-radius:18px}
+.av{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--main);font-weight:700}
+.pick .nm{flex:1}
+.tag{font-size:.8rem;color:var(--mut)}
+.pick.done .av{background:var(--main);color:var(--on)}
+.st h2{margin:4px 0 0;font-size:1.4rem}
+.att{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.att button{padding:4px}
+.f{margin-top:12px}
+.f label{display:block;font-weight:700;color:var(--main);margin-bottom:4px}
+.f div{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+.tbl{overflow-x:auto;border-radius:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:.9rem}
+th,td{border:1px solid var(--line);padding:8px;text-align:center;white-space:nowrap}
+th{background:var(--soft)}
+#warn{color:#ffe08a;font-weight:700}
 #pr{display:none}
-@media print{header,main{display:none}body{background:#fff;color:#000}#pr{display:block}#pr table{background:#fff;font-size:11px}}
+@media print{header,main{display:none}body{padding:0;background:#fff;color:#000}#pr{display:block}#pr table{background:#fff;font-size:11px}#pr th,#pr td{white-space:normal;border-color:#888}#pr th{background:#eee}}
 </style>
 </head>
 <body>
@@ -57,18 +79,18 @@ const ATT={p:'حاضر',a:'غائب',l:'متأخر',e:'بعذر'};
 const grade=(k,v,label)=>`<select data-k="${k}" aria-label="${label}"><option value="">الدرجة</option>${[10,9,8,7,6,5,4,3,2,1,0].map(n=>`<option ${String(n)===v?'selected':''}>${n}</option>`).join('')}</select>`;
 
 function day(){
-  const R=D.r[date]||{};
-  return `<div class="row"><input type="date" id="date" value="${date}">${halSel()}</div>
-  <select id="stu" class="full"><option value="">اختر الطالب</option>${list().map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${R[s.id]?'✓ ':''}${esc(s.n)}</option>`).join('')}</select>
-  <div class="row"><button id="next">الطالب التالي</button><button id="all">الكل حاضر</button><button id="daily" class="on">تقرير اليوم PDF</button></div>`+
-  (list().filter(s=>s.id===sid).map(s=>{const r=R[s.id]||{};return `<section class="st" data-id="${s.id}">
-  <b>${esc(s.n)}</b> <small>${esc(s.h)}</small>
-  <div class="row">${Object.entries(ATT).map(([k,t])=>`<button data-att="${k}" class="${r.a===k?'on':''}">${t}</button>`).join('')}</div>
-  <div class="g">
-  <input data-k="n" placeholder="الجديد (السورة والآيات)" value="${esc(r.n)}">${grade('ng',r.ng,'درجة الجديد')}
-  <input data-k="m" placeholder="المراجعة" value="${esc(r.m)}">${grade('mg',r.mg,'درجة المراجعة')}
-  <input data-k="note" placeholder="ملاحظات / السلوك" value="${esc(r.note)}">${grade('b',r.b,'درجة السلوك')}
-  </div></section>`}).join('')||(D.s.length?'':'<p>لا يوجد طلاب بعد. أضفهم من صفحة «الطلاب» أو استورد ملف الإدارة من «النسخ الاحتياطي».</p>'));
+  const R=D.r[date]||{},L=list(),s=L.find(x=>x.id===sid);
+  if(s){const r=R[s.id]||{},f=(label,k,g)=>`<div class="f"><label>${label}</label><div><input data-k="${k}" aria-label="${label}" value="${esc(r[k])}">${grade(g,r[g],'درجة '+label)}</div></div>`;
+    return `<section class="st" data-id="${s.id}"><button id="back">→ رجوع للأسماء</button>
+    <h2>${esc(s.n)}</h2><span class="tag">${esc(s.h)} · ${date}</span>
+    <div class="att">${Object.entries(ATT).map(([k,t])=>`<button data-att="${k}" class="${r.a===k?'on':''}">${t}</button>`).join('')}</div>
+    ${f('الجديد','n','ng')}${f('المراجعة','m','mg')}${f('السلوك / ملاحظات','note','b')}
+    <div class="row"><button id="next" class="on">حفظ والطالب التالي</button></div></section>`}
+  const c=k=>L.filter(x=>R[x.id]?.a===k).length;
+  return `<div class="box"><div class="row"><input type="date" id="date" aria-label="التاريخ" value="${date}">${halSel()}</div></div>
+  <div class="sum"><div><b>${L.length}</b>الطلاب</div><div><b>${c('p')+c('l')}</b>حضور</div><div><b>${c('a')}</b>غياب</div></div>
+  <div class="row"><button id="all">الكل حاضر</button><button id="daily" class="on">تقرير اليوم PDF</button></div>`+
+  (L.map(x=>{const r=R[x.id];return `<button class="pick ${r?'done':''}" data-pick="${x.id}"><span class="av">${r?'✓':esc(x.n[0])}</span><span class="nm">${esc(x.n)}</span><span class="tag">${ATT[r?.a]||'لم يسجل'}</span></button>`}).join('')||'<p>لا يوجد طلاب بعد. أضفهم من صفحة «الطلاب».</p>');
 }
 function students(){
   return `<p>اكتب اسم الحلقة، ثم الأسماء (كل اسم في سطر).</p>
@@ -119,6 +141,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   const id=t.closest('[data-id]')?.dataset.id;
   if(t.dataset.v)view=t.dataset.v;
+  else if(t.dataset.pick){sid=t.dataset.pick;scrollTo(0,0)}
+  else if(t.id==='back')sid='';
   else if(t.dataset.att)rec(id).a=t.dataset.att;
   else if(t.id==='all')list().forEach(s=>rec(s.id).a??='p');
   else if(t.id==='add'){
