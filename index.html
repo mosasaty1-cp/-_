@@ -52,7 +52,7 @@ th{background:var(--soft)}
 @page{margin:10mm}
 @media print{
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-header,main{display:none}
+header,main,body>footer{display:none}
 html,body{margin:0;padding:0;background:#fff;color:#000}
 #pr{display:block}
 #pr h2{margin:0 0 5mm;padding:4mm;text-align:center;background:#0b6b5d;color:#fff;border-bottom:3px solid #c59a3d}
@@ -75,6 +75,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000}
 </nav>
 </header>
 <main id="app"></main>
+<footer style="text-align:center;opacity:.7;font-size:.85rem;padding:16px"><bdi dir="ltr">Developed by MOSTAFA HASSN</bdi></footer>
 <div id="pr"></div>
 <script>
 const KEY='halaqa-v1',$=s=>document.querySelector(s);
@@ -139,7 +140,7 @@ function download(name,text){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();
 }
 function printDoc(title,head,rows){
-  $('#pr').innerHTML=`<h2>${esc(title)}</h2><table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('#pr').innerHTML=`<h2>${esc(title)}</h2><table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table><footer style="text-align:center;opacity:.7;font-size:.85rem;padding:16px"><bdi dir="ltr">Developed by MOSTAFA HASSN</bdi></footer>`;
   const old=document.title;document.title=title;print();setTimeout(()=>document.title=old,1000);
 }
 function daily(){
